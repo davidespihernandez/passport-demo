@@ -23,5 +23,6 @@ Focus the right window first: agent terminal for prompts, admin Chrome for web b
 | 13 | C8 governance | url | https://app.usepassport.ai/governance (admin Chrome) |
 | 14 | Exit agent | text | `/exit` |
 | 15 | Back | back | |
+| 16 | Postman CLI through Passport | script | `streamdeck/apps/16-postman-cli.app` |
 
 Colours: grey = prep (1-3), red = before (4-6), green = after (7-13).

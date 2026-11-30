@@ -13,4 +13,5 @@ mk 3-trace "scripts/trace.sh" 0
 mk 4-agent-before "agent/before/run.sh" 0
 mk 7-agent-after "agent/after/run.sh" 0
 mk 10-refresh "scripts/refresh.sh" 1
+mk 16-postman-cli scripts/postman-cli.sh 1
 echo "Built in $D/apps"
