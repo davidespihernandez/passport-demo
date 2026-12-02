@@ -1,0 +1,8 @@
+$kind: http-request
+order: 2000
+method: DELETE
+url: https://api.getpostman.com/collections/00000000-0000-0000-0000-000000000000
+headers:
+  - key: x-api-key
+    value: '{{passportKey}}'
+    description: Same reference. The grant covers GET only, so the proxy adds no key and Postman answers 401.

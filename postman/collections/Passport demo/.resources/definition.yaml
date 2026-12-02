@@ -1,0 +1,12 @@
+$kind: collection
+name: Passport demo
+description: |
+  Calls the Postman API with no key in the collection. The variable `passportKey` holds a Passport
+  reference ({{vault:<uuid>}}), not a secret. The traffic must go through the Passport daemon:
+  Postman Settings > Proxy > custom proxy `localhost` port `10144`, and add `~/.passport/ca.pem` under
+  Settings > Certificates > CA certificates. Desktop app only. Run `scripts/postman-ref.sh` in the repo
+  to put the current reference in the variable (it changes with every grant).
+variables:
+  - key: passportKey
+    value: '{{vault:REPLACE-WITH-REFERENCE}}'
+    description: Passport reference for GET api.getpostman.com/collections (not a secret)
