@@ -25,5 +25,6 @@ Focus the right window first: agent terminal for prompts, admin Chrome for web b
 | 15 | Back | back | |
 | 16 | Postman CLI through Passport | script | `streamdeck/apps/16-postman-cli.app` |
 | 17 | curl through Passport | script | `streamdeck/apps/17-curl.app` |
+| 18 | Python backend with only the reference in `.env` | script | `streamdeck/apps/18-backend.app` |
 
 Colours: grey = prep (1-3), red = before (4-6), green = after (7-13).
