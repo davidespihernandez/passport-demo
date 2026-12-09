@@ -42,7 +42,7 @@ for i in $(seq 1 20); do [ "$(curl -s -o /dev/null -w '%{http_code}' http://loca
 echo "CLI..."
 passport setup --management-url http://localhost:8081 --proxy-url https://localhost:8443 >/dev/null 2>&1 || true
 echo
-"$(dirname "${BASH_SOURCE[0]}")/preflight.sh"
+"$(dirname "${BASH_SOURCE[0]}")/preflight.sh" || true   # a failing preflight must not stop the keepalive below
 
 # keep both sessions alive during the demo
 # own session: closing this window must not kill it
