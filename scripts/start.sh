@@ -45,6 +45,7 @@ echo
 "$(dirname "${BASH_SOURCE[0]}")/preflight.sh"
 
 # keep both sessions alive during the demo
-nohup "$(dirname "${BASH_SOURCE[0]}")/keepalive.sh" >/dev/null 2>&1 &
+# own session: closing this window must not kill it
+nohup perl -MPOSIX -e 'setsid(); exec @ARGV' "$(dirname "${BASH_SOURCE[0]}")/keepalive.sh" >/dev/null 2>&1 &
 disown 2>/dev/null || true
 echo "Sessions: keepalive running (renews every 2 min, log in /tmp/pp-keepalive.log)."
