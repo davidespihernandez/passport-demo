@@ -46,4 +46,5 @@ echo
 
 # keep both sessions alive during the demo
 nohup "$(dirname "${BASH_SOURCE[0]}")/keepalive.sh" >/dev/null 2>&1 &
-echo "Sessions: keepalive running (renews every 5 min)."
+disown 2>/dev/null || true
+echo "Sessions: keepalive running (renews every 2 min, log in /tmp/pp-keepalive.log)."
