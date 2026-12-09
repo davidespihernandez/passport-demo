@@ -52,7 +52,7 @@ in the command, only the `{{vault:<uuid>}}` reference from `passport whoami`:
 
 The daemon (`passport daemon status`) is a local HTTPS proxy on port 10144. Tools reach it through
 `HTTPS_PROXY` and trust its CA (`~/.passport/ca.pem`); the scripts pass both explicitly. It only routes
-traffic: the proxy container still reads the secret from the vault and injects it, and the daemon does **not**
+traffic. It is **off by default** (the CLI does not need it and it is one more process renewing the session); the three scripts above start it if needed and stop it when they end. Its `~/.passport/daemon.yml` should only intercept `api.getpostman.com`: the default `'*'` also catches Claude Code's own traffic, and with an expired session the daemon refuses every connection (`ERR_PROXY_TUNNEL`). The proxy container still reads the secret from the vault and injects it, and the daemon does **not**
 add the key by itself, the reference is still needed. A `DELETE` with the read reference gets `secretReferences=[]`
 in the trace and a 401 from Postman, same as with the CLI.
 

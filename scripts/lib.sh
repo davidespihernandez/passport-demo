@@ -18,3 +18,15 @@ renew_sessions() { PASSPORT_DIR="$ADMIN_DIR" passport auth status >/dev/null 2>&
 api() { PASSPORT_DIR="$ADMIN_DIR" passport auth status >/dev/null 2>&1; PASSPORT_DIR="$ADMIN_DIR" node "$PP_DIR/passport-api.js" "$@"; }
 ok()   { printf '  \033[32mOK\033[0m   %s\n' "$*"; }
 fail() { printf '  \033[31mFAIL\033[0m %s\n' "$*"; FAILED=1; }
+
+# The daemon only routes traffic and is not needed for the CLI, so it is off by default (one process less
+# renewing the session). Scripts that use it call this: starts it if it is not running, stops it again on exit.
+ensure_daemon() {
+  if passport daemon status 2>&1 | grep -q 'not running'; then
+    echo "Starting the Passport daemon..."
+    passport daemon start >/dev/null 2>&1 || { echo "Could not start the daemon. Run: passport daemon start"; exit 1; }
+    DAEMON_STARTED_BY_SCRIPT=1
+    trap 'passport daemon stop >/dev/null 2>&1' EXIT
+    for i in $(seq 1 15); do passport daemon status 2>&1 | grep -q 'pid' && break; sleep 1; done
+  fi
+}
