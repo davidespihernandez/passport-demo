@@ -15,6 +15,6 @@ clear
 echo "\$ cat .env"; cat .env; echo
 echo "\$ HTTPS_PROXY=http://localhost:10144 SSL_CERT_FILE=~/.passport/ca.pem python3 app.py"
 HTTPS_PROXY=http://localhost:10144 SSL_CERT_FILE="$HOME/.passport/ca.pem" python3 app.py &
-PID=$!; trap 'kill $PID 2>/dev/null; [ -n "${DAEMON_STARTED_BY_SCRIPT:-}" ] && passport daemon stop >/dev/null 2>&1' EXIT; sleep 1
+PID=$!; trap 'kill $PID 2>/dev/null' EXIT; sleep 1
 echo; echo "\$ curl localhost:5055/collections"
 curl -s localhost:5055/collections | jq .

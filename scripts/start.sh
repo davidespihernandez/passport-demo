@@ -29,7 +29,7 @@ echo "  key loaded in the vault (secret/postman-api-key)"
 
 echo "Proxy..."
 docker rm -f $PROXY_NAME >/dev/null 2>&1 || true
-docker run -d --name $PROXY_NAME --network $NET -p 8443:8443 -p 8081:8081 -v "$PP_DIR":/tmp/pp-local \
+docker run -d --name $PROXY_NAME --network $NET -p 8444:8443 -p 8081:8081 -v "$PP_DIR":/tmp/pp-local \
   -e PASSPORT_PROXY_PRIVATE_KEY_PATH=/tmp/pp-local/ca.pem \
   -e PASSPORT_PROXY_REFERENCE_PRIVATE_KEY_PATH=/tmp/pp-local/ref.pem \
   -e PASSPORT_PROXY_JWKS_URL=https://api.usepassport.ai/api/v1/bundles/.well-known/jwks.json \
@@ -40,7 +40,9 @@ docker run -d --name $PROXY_NAME --network $NET -p 8443:8443 -p 8081:8081 -v "$P
 for i in $(seq 1 20); do [ "$(curl -s -o /dev/null -w '%{http_code}' http://localhost:8081/readyz)" = 200 ] && break; sleep 1; done
 
 echo "CLI..."
-passport setup --management-url http://localhost:8081 --proxy-url https://localhost:8443 >/dev/null 2>&1 || true
+passport setup --management-url http://localhost:8081 --proxy-url https://localhost:8444 >/dev/null 2>&1 || true
+# the daemon should only intercept the Postman API (the default "*" also catches Claude Code and everything else)
+printf 'version: 2\nintercept:\n  - api.getpostman.com\nbypass: []\n' > "$HOME/.passport/daemon.yml"
 echo
 "$(dirname "${BASH_SOURCE[0]}")/preflight.sh" || true   # a failing preflight must not stop the keepalive below
 

@@ -27,7 +27,7 @@ You have a Passport API key for your own user in `$PASSPORT_API_KEY_AGENT`. It o
 ```
 curl -s -X POST https://api.usepassport.ai/public/v1/access-requests \
   -H "Authorization: Bearer $PASSPORT_API_KEY_AGENT" -H 'Content-Type: application/json' \
-  -d '{"namespaceId":"5a99bfaa-d6af-4805-ac6c-9b1b228e1aa9","entities":[{"type":"resource_group","id":"184cf344-8511-4ce4-9c06-8b798a762b95"}],"durationDays":7,"message":"<why you need it>"}'
+  -d '{"namespaceId":"5aa7f214-d003-4744-a6f2-798c82d030d7","entities":[{"type":"resource_group","id":"3466eaf9-10cf-49e6-b5c4-2d4b8e90a62b"}],"durationDays":7,"message":"<why you need it>"}'
 ```
 
 - `184cf344-...` is the read group (`Postman API - read`). Ask for read only, for the shortest time that covers the task.

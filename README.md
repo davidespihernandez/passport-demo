@@ -21,7 +21,7 @@ Full walkthrough with what to say and what to type: [`docs/demo-script.md`](docs
 
 - Docker (runs the Passport proxy and a dev HashiCorp Vault locally)
 - `passport` CLI, `claude` (Claude Code), `jq`, `node`, `curl`, bash. Optional: `postman` CLI (the "other tools" part), iTerm (Stream Deck)
-- A Passport org with: one **Admin** and one **Member** user (the Member is the agent's identity), a namespace,
+- A **Passport org of your own** (the shared demo org can have other proxies registered, and the default proxy decides which key references are encrypted for: with another default, a local proxy fails with `decrypt-failed`). It needs: one **Admin** and one **Member** user (the Member is the agent's identity), a namespace,
   a registry credential (Org Settings > Registry) to pull the proxy image
 - A Postman API key (service account) and a workspace with a few collections plus a disposable `Scratch API`
 
@@ -52,7 +52,7 @@ in the command, only the `{{vault:<uuid>}}` reference from `passport whoami`:
 
 The daemon (`passport daemon status`) is a local HTTPS proxy on port 10144. Tools reach it through
 `HTTPS_PROXY` and trust its CA (`~/.passport/ca.pem`); the scripts pass both explicitly. It only routes
-traffic. It is **off by default** (the CLI does not need it and it is one more process renewing the session); the three scripts above start it if needed and stop it when they end. Its `~/.passport/daemon.yml` should only intercept `api.getpostman.com`: the default `'*'` also catches Claude Code's own traffic, and with an expired session the daemon refuses every connection (`ERR_PROXY_TUNNEL`). The proxy container still reads the secret from the vault and injects it, and the daemon does **not**
+traffic. `passport setup` starts it and the three scripts above start it if needed. **Do not run `passport daemon stop`**: it marks the credentials inactive, and the next `passport refresh` re-provisions through discovery and drops the local proxy (re-run `passport setup --management-url ... --proxy-url ...`, which `scripts/start.sh` does). `scripts/start.sh` writes `~/.passport/daemon.yml` so that it only intercepts `api.getpostman.com`: the default `'*'` also catches Claude Code's own traffic, and with an expired session the daemon refuses every connection (`ERR_PROXY_TUNNEL`). The proxy container still reads the secret from the vault and injects it, and the daemon does **not**
 add the key by itself, the reference is still needed. A `DELETE` with the read reference gets `secretReferences=[]`
 in the trace and a 401 from Postman, same as with the CLI.
 
