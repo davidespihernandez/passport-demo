@@ -58,7 +58,7 @@ in the trace and a 401 from Postman, same as with the CLI.
 
 Things that bit us (details in `docs/demo-script.md`):
 - The CLI only works correctly with the default dir `~/.passport`; keep the **agent identity** (the Member) logged in there, and the admin session in `~/passport-admin` (used by the scripts). `passport login` ignores `PASSPORT_DIR` and writes to `~/.passport`: to log in the admin, move `~/.passport/passportrc` aside, log in as admin, move the new `passportrc` to `~/passport-admin/`, then log in again as the Member. Check with `passport auth status` in both dirs (the `subject` must differ).
-- `scripts/login-both.sh` re-logs in both identities (admin first, then the agent in a private browser window, otherwise the browser reuses the admin session), points the CLI to the local proxy and restarts the keepalive.
+- `scripts/login-both.sh` re-logs in both identities (admin first, then the agent; log out of the Passport web app before each login, otherwise the browser reuses the previous user. The CLI opens the default browser, so a private window is not an option), points the CLI to the local proxy and restarts the keepalive.
 - If the admin session expires (a few days idle), `scripts/start.sh` stops before starting Docker, and `reset` prints `token expired`. Log the admin in again as above.
 - Grants live in the 5-minute certificate: an approval or a revocation reaches the agent only after `passport refresh` (or the next expiry). Say "within minutes", not "instantly".
 - The `{{vault:<uuid>}}` changes with every new grant: read it from `passport whoami` after `passport refresh`.
