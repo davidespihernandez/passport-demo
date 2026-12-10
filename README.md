@@ -30,7 +30,7 @@ Full walkthrough with what to say and what to type: [`docs/demo-script.md`](docs
 ```bash
 cp .env.example .env          # fill it in (never commit .env)
 scripts/start.sh              # Vault + proxy, seeds the key, runs preflight
-scripts/reset.sh              # back to the clean state: no grants
+scripts/reset.sh              # back to the clean state: no grants (revoke by hand in Governance if there is no admin CLI session)
 agent/before/run.sh           # chapter 1: agent WITH the key
 agent/after/run.sh            # chapters 3-8: agent WITHOUT the key, own Passport identity
 ```
@@ -56,14 +56,58 @@ traffic. `passport setup` starts it and the three scripts above start it if need
 add the key by itself, the reference is still needed. A `DELETE` with the read reference gets `secretReferences=[]`
 in the trace and a 401 from Postman, same as with the CLI.
 
-Things that bit us (details in `docs/demo-script.md`):
-- The CLI only works correctly with the default dir `~/.passport`; keep the **agent identity** (the Member) logged in there, and the admin session in `~/passport-admin` (used by the scripts). `passport login` ignores `PASSPORT_DIR` and writes to `~/.passport`: to log in the admin, move `~/.passport/passportrc` aside, log in as admin, move the new `passportrc` to `~/passport-admin/`, then log in again as the Member. Check with `passport auth status` in both dirs (the `subject` must differ).
-- `scripts/login-both.sh` re-logs in both identities (admin first, then the agent; log out of the Passport web app before each login, otherwise the browser reuses the previous user. The CLI opens the default browser, so a private window is not an option), points the CLI to the local proxy and restarts the keepalive.
-- If the admin session expires (a few days idle), `scripts/start.sh` stops before starting Docker, and `reset` prints `token expired`. Log the admin in again as above.
+## Logins and sessions (read this before your first demo)
+
+**Which identities you need.** The demo only needs the **agent** (a Member) logged in with the CLI.
+The **admin** is a person in the Passport **web app**: approves requests and revokes grants. The admin
+CLI session is optional (only `reset.sh` uses it, to revoke automatically).
+
+**One browser per identity.** `passport login` reuses whatever Passport/AuthKit session your default
+browser already has: it can finish in a few seconds without asking for an email and log you in as the wrong
+user, even after you log out of the web app (we got the admin when we wanted the agent, and the same
+`session_...` id back). Logging out of the web app or opening a private window is not reliable (the CLI opens
+the default browser). What works:
+- Log in the **agent** with `passport login` in your default browser (say Chrome), with no other Passport tab
+  open there as another user.
+- Use a **different browser** (say Safari) for the admin web app. Never log out in the agent's browser.
+- Check who you are: `passport whoami` after `passport refresh` shows the userId, and `~/.passport/identity.json`
+  the `email`. The agent must be the Member, not the admin.
+- If `passport login` asks about overriding an existing login, first move `~/.passport/passportrc` aside
+  (`mv ~/.passport/passportrc ~/passport-old-agent`), then log in again.
+
+**After every login run `scripts/start.sh`.** A fresh `passport login` provisions the credentials against the
+org's default proxy (not your local one). `start.sh` re-runs `passport setup --management-url http://localhost:8081
+--proxy-url https://localhost:8444`, starts the daemon and the keepalive, and runs the preflight.
+If setup says `daemon control endpoint did not authenticate the expected instance`, or credentials stay
+`inactive`, a stale daemon is around: `pkill -f "passport daemon"`, delete `~/.passport/.credentials-inactive`,
+`daemon.sock`, `daemon.pid` and `daemon.state.json`, then run `scripts/start.sh` again. (Do not use
+`passport daemon stop` in the middle of a demo, see above.)
+
+**Resetting between takes.** `scripts/reset.sh` revokes the agent's grants through the admin API, runs
+`passport refresh`, recreates the `Scratch API` collection and runs the preflight. Without an admin CLI session it
+skips the revocation: revoke the agent's grants **by hand in the web app (Governance)**, then run `reset.sh`;
+the preflight fails with "certificate still has N endpoint(s)" if any grant is left, and says "no grants in the
+certificate" when it is clean.
+
+**Session lifetime.** The access token lasts ~15 min and `passport auth status` renews it from the refresh
+token. `scripts/start.sh` launches `scripts/keepalive.sh` (detached from the terminal, so closing the window does
+not kill it), which renews the sessions every 2 min and logs to `/tmp/pp-keepalive.log`. Even so, sessions have
+died on us at the first renewal several times, mainly when more than one identity was logged in from the
+same browser; a single agent login with the admin in another browser is the setup under test. If you get
+`Your session expired`, log the agent in again as above. Check `/tmp/pp-keepalive.log` before recording: a
+session that is not renewing shows an error there. Log in and run `start.sh` right before a take, not the
+day before.
+
+Other things that bit us (details in `docs/demo-script.md`):
+- The CLI only works correctly with the default dir `~/.passport`. `passport login` ignores `PASSPORT_DIR` and
+  writes to `~/.passport`. To keep an admin CLI session as well (optional), `scripts/login-both.sh` logs in both
+  identities in order (admin into `~/passport-admin`, then the agent), pausing for you to log out of the web app
+  each time. It is the fragile path: prefer the agent-only setup.
+- If the admin CLI session expires, `reset.sh` skips the revocation (see above); nothing else needs it.
 - Grants live in the 5-minute certificate: an approval or a revocation reaches the agent only after `passport refresh` (or the next expiry). Say "within minutes", not "instantly".
 - The `{{vault:<uuid>}}` changes with every new grant: read it from `passport whoami` after `passport refresh`.
 - `NO_PROXY` must not exclude `postman.com`, or calls bypass the proxy.
-- The access token lasts ~15 min; `passport auth status` renews it from the refresh token. `scripts/start.sh` launches `scripts/keepalive.sh`, which renews both sessions (agent and admin) every 5 min, and `reset`/`refresh` renew them too.
+- Old session folders from earlier attempts (`~/passport-old-*`, `~/passport-backup-*`) hold expired tokens: delete them when done.
 
 ## Stream Deck (optional)
 
@@ -94,6 +138,7 @@ setups may need to adjust that PATH line. The first launch may ask for macOS aut
 
 ## Still open
 
+- Why sessions sometimes die early (service max-age vs. our login setup), and the supported way to run two identities on one machine (`passport login --alias` and `PASSPORT_DIR` are untested).
 - Whether Passport supports OAuth flows (docs only describe static secrets), and a per-call activity view in the web app.
 - Whether the daemon can inject the key without the reference (in our tests it cannot), and what the reference key (`ref.pem`) protects.
 - Whether Passport can scope by MCP tool (the call body) and not only by method and path.
