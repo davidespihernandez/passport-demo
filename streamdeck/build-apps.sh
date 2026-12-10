@@ -16,4 +16,10 @@ mk 10-refresh "scripts/refresh.sh" 1
 mk 16-postman-cli scripts/postman-cli.sh 1
 mk 17-curl scripts/curl-request.sh 1
 mk 18-backend scripts/backend-demo.sh 1
+web(){ # name, url: opens the admin web app in Safari (the agent's Chrome keeps its own Passport session)
+  rm -rf "$D/apps/$1.app"
+  osacompile -o "$D/apps/$1.app" -e "do shell script \"open -a Safari \" & quoted form of \"$2\""
+}
+web 11-approvals https://app.usepassport.ai/approval-requests
+web 13-governance https://app.usepassport.ai/governance
 echo "Built in $D/apps"
