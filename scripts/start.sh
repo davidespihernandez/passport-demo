@@ -44,6 +44,7 @@ passport setup --management-url http://localhost:8081 --proxy-url https://localh
 # the daemon should only intercept the Postman API (the default "*" also catches Claude Code and everything else)
 printf 'version: 2\nintercept:\n  - api.getpostman.com\nbypass: []\n' > "$HOME/.passport/daemon.yml"
 echo
+passport refresh >/dev/null 2>&1 || true   # pick up grants revoked by hand since the last certificate
 "$(dirname "${BASH_SOURCE[0]}")/preflight.sh" || true   # a failing preflight must not stop the keepalive below
 
 # keep both sessions alive during the demo

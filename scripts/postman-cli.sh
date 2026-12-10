@@ -16,5 +16,6 @@ echo
 echo "\$ postman request '$URL' \\"
 [ -n "$REF" ] && echo "    -H 'x-api-key:{{$REF}}'"
 echo
-HTTPS_PROXY=http://localhost:10144 postman request "$URL" "${H[@]}" --ssl-extra-ca-certs "$HOME/.passport/ca.pem" 2>&1 \
-  | grep -v 'Feature flags' | sed -n '1,14p'
+OUT="$(HTTPS_PROXY=http://localhost:10144 postman request "$URL" "${H[@]}" --ssl-extra-ca-certs "$HOME/.passport/ca.pem" --response-only 2>&1)"
+# Readable output: the collections as a list, or the error message (e.g. 401 without a grant)
+echo "$OUT" | jq -r 'if .collections then "\(.collections|length) collections:", (.collections[:8][] | "  \(.name)  (\(.id))") else (.error.message // .) end' 2>/dev/null || echo "$OUT"

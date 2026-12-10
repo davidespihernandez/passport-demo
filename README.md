@@ -30,7 +30,7 @@ Full walkthrough with what to say and what to type: [`docs/demo-script.md`](docs
 ```bash
 cp .env.example .env          # fill it in (never commit .env)
 scripts/start.sh              # Vault + proxy, seeds the key, runs preflight
-scripts/reset.sh              # back to the clean state: no grants (revoke by hand in Governance if there is no admin CLI session)
+scripts/reset.sh              # optional: revokes via the admin API (or revoke by hand in Governance, then run start)
 agent/before/run.sh           # chapter 1: agent WITH the key
 agent/after/run.sh            # chapters 3-8: agent WITHOUT the key, own Passport identity
 ```
@@ -75,7 +75,7 @@ the default browser). What works:
 - If `passport login` asks about overriding an existing login, first move `~/.passport/passportrc` aside
   (`mv ~/.passport/passportrc ~/passport-old-agent`), then log in again.
 
-**After every login run `scripts/start.sh`.** A fresh `passport login` provisions the credentials against the
+**After every login run `scripts/start.sh`.** The preflight fails if the CLI is logged in as the admin. A fresh `passport login` provisions the credentials against the
 org's default proxy (not your local one). `start.sh` re-runs `passport setup --management-url http://localhost:8081
 --proxy-url https://localhost:8444`, starts the daemon and the keepalive, and runs the preflight.
 If setup says `daemon control endpoint did not authenticate the expected instance`, or credentials stay
@@ -83,11 +83,11 @@ If setup says `daemon control endpoint did not authenticate the expected instanc
 `daemon.sock`, `daemon.pid` and `daemon.state.json`, then run `scripts/start.sh` again. (Do not use
 `passport daemon stop` in the middle of a demo, see above.)
 
-**Resetting between takes.** `scripts/reset.sh` revokes the agent's grants through the admin API, runs
-`passport refresh`, recreates the `Scratch API` collection and runs the preflight. Without an admin CLI session it
-skips the revocation: revoke the agent's grants **by hand in the web app (Governance)**, then run `reset.sh`;
-the preflight fails with "certificate still has N endpoint(s)" if any grant is left, and says "no grants in the
-certificate" when it is clean.
+**Resetting between takes.** The simplest reset is manual: revoke the agent's grants in the web app
+(Governance, as admin, in the other browser), then run `scripts/start.sh` (it runs `passport refresh` and the
+preflight; the preflight prints "no grants in the certificate" when it is clean, or "certificate still has N
+endpoint(s)" if a grant is left). `scripts/reset.sh` automates the revocation through the admin API when an admin
+CLI session exists, recreates the `Scratch API` collection if a take deleted it, and runs the same checks.
 
 **Session lifetime.** The access token lasts ~15 min and `passport auth status` renews it from the refresh
 token. `scripts/start.sh` launches `scripts/keepalive.sh` (detached from the terminal, so closing the window does

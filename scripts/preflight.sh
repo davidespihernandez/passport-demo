@@ -11,7 +11,13 @@ done
 docker exec -e VAULT_ADDR=http://127.0.0.1:8200 -e VAULT_TOKEN=$VAULT_TOKEN_LOCAL $VAULT_NAME \
   vault kv get -field=value secret/postman-api-key >/dev/null 2>&1 && ok "Postman key is in the vault" || fail "Postman key missing in the vault (run scripts/start.sh)"
 passport auth status >/dev/null 2>&1 && ok "Passport CLI logged in" || fail "Passport CLI not logged in (passport login)"
+EMAIL="$(jq -r '.email // empty' "$HOME/.passport/identity.json" 2>/dev/null)"
+case "$EMAIL" in
+  "") : ;;
+  *admin*) fail "CLI is logged in as the ADMIN ($EMAIL): log in again as the agent (README: Logins and sessions)";;
+  *) ok "CLI identity: $EMAIL";;
+esac
 N=$(passport whoami 2>&1 | grep -cE '^\s+(GET|DELETE|POST|PUT)')
-[ "$N" = 0 ] && ok "no grants in the certificate (clean start)" || fail "certificate still has $N endpoint(s): run scripts/reset.sh"
+[ "$N" = 0 ] && ok "no grants in the certificate (clean start)" || fail "certificate still has $N endpoint(s): revoke the agent's grants in the web app (Governance), then run scripts/refresh.sh"
 if [ -z "${NO_PROXY_CHECK:-}" ]; then case "${NO_PROXY:-}${no_proxy:-}" in *postman*) fail "NO_PROXY excludes postman domains";; *) ok "NO_PROXY does not exclude Postman";; esac; fi
 echo; [ "$FAILED" = 0 ] && echo "Ready." || { echo "Not ready."; exit 1; }
