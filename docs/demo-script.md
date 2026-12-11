@@ -11,8 +11,8 @@ Status tags: `[verified]` was run for real, `[to verify]` is expected behaviour 
 | Who | Role |
 |---|---|
 | Claude Code | The agent. Runs in a terminal, in `agent/before` and `agent/after`. |
-| You, as admin | Configures Passport and approves requests in the web app, **in Safari** (`david.espi+admin@postman.com`). Never in the agent's browser. |
-| The agent identity (a Member user, `david.espi+agent@postman.com`) | The user the agent acts as. The Passport CLI is logged in as this user, in Chrome (the default browser). It must exist before the demo: an admin invites it once and it accepts the invitation. With an admin identity the request approves itself, so the approval step would not be real `[verified]`. |
+| You, as admin | Configures Passport and approves requests in the web app, **in Safari** (`you+admin@example.com`). Never in the agent's browser. |
+| The agent identity (a Member user, `you+agent@example.com`) | The user the agent acts as. The Passport CLI is logged in as this user, in Chrome (the default browser). It must exist before the demo: an admin invites it once and it accepts the invitation. With an admin identity the request approves itself, so the approval step would not be real `[verified]`. |
 
 **Starting state** (`scripts/preflight.sh` checks it):
 - The proxy and its vault are running, and the Postman key is loaded in the vault.
@@ -46,7 +46,7 @@ The CLI is the part of Passport that runs on the caller's machine. Say this once
 - **Do not run** a real delete here. Say it, or delete only `Scratch API` (reset restores it).
 
 ### 2. The admin side: Passport configuration (about 1.5 min)
-- **Do:** open Passport, namespace `David-SE-Demo` (org SE David). Show Resources (read and write groups), then the Vault tab.
+- **Do:** open Passport, namespace `Passport-Demo`. Show Resources (read and write groups), then the Vault tab.
 - **Show:** endpoints bound to the reference `POSTMAN_API_KEY`, with the vault type and no value.
 - **Say:** "Passport is not a vault. It stores a pointer. The secret stays in your vault, and the proxy in your network reads it when a call is made. Passport Cloud never sees it."
 
