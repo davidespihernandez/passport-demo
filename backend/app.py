@@ -1,9 +1,10 @@
 import json, os, ssl, urllib.request
 from http.server import BaseHTTPRequestHandler, HTTPServer
 
-# .env has only the Passport reference, {{vault:<uuid>}}, never the key
-REF = dict(l.strip().split("=", 1) for l in open(".env") if "=" in l)["POSTMAN_KEY_REF"]
-URL = "https://api.getpostman.com/collections?workspace=b43984d2-2319-4792-9095-634778044fbe"
+# .env has only the Passport reference, {{vault:<uuid>}}, and the workspace id. Never the key
+ENV = dict(l.strip().split("=", 1) for l in open(".env") if "=" in l)
+REF = ENV["POSTMAN_KEY_REF"]
+URL = "https://api.getpostman.com/collections?workspace=" + ENV["WORKSPACE_ID"]
 
 # Trust the Passport CA (SSL_CERT_FILE). Python 3.13 needs strict mode off for it.
 ctx = ssl.create_default_context()

@@ -1,6 +1,6 @@
 # Demo script: an agent calls the Postman API without ever holding the key
 
-Reusable for a live demo, a recorded video or a customer call. Total time: 8 to 10 minutes.
+To reproduce the setup on your own org, start with [`setup-org.md`](setup-org.md). Reusable for a live demo, a recorded video or a customer call. Total time: 8 to 10 minutes.
 
 **One sentence to land:** the secret stays in your vault, Passport decides who may use it, and the agent only ever holds a reference.
 
@@ -71,7 +71,7 @@ The CLI is the part of Passport that runs on the caller's machine. Say this once
 - **Say:** "The agent called the real URL through the Passport CLI. The CLI presented the certificate, and the proxy read the secret from the vault and added it to the call. The agent never saw it."
 
 ### 6b. Same call from other tools (about 1.5 min)
-- **Do:** Stream Deck 17 (plain `curl`), 16 (Postman CLI), 18 (a 27-line Python backend whose `.env` holds only the reference). Each one shows its command or source first, then runs it.
+- **Do:** Stream Deck 17 (plain `curl`), 16 (Postman CLI), 18 (a 28-line Python backend whose `.env` holds only the reference and the workspace id). Each one shows its command or source first, then runs it.
 - **Show:** the same list of collections, with no key in any command. The Postman CLI output is filtered to a readable list (name and id).
 - **Say:** "It does not matter which tool: any HTTPS client that goes through Passport works. In that `.env` there is a reference, not a secret."
 - **Needs:** the Passport daemon (the scripts start it) and `api.getpostman.com` intercepted (`~/.passport/daemon.yml`, written by `scripts/start.sh`).

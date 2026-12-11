@@ -6,7 +6,7 @@ ensure_daemon
 passport refresh >/dev/null 2>&1
 REF="$(passport whoami 2>&1 | grep -A2 'GET api.getpostman.com/collections$' | grep -o 'vault:[0-9a-f-]*' | head -1)"
 [ -n "$REF" ] || { echo "No grant for GET /collections. Request and approve access first."; exit 1; }
-printf 'POSTMAN_KEY_REF={{%s}}\n' "$REF" > "$REPO/backend/.env"
+printf 'POSTMAN_KEY_REF={{%s}}\nWORKSPACE_ID=%s\n' "$REF" "$WORKSPACE_ID" > "$REPO/backend/.env"
 cd "$REPO/backend"
 clear
 echo "\$ cat app.py"; echo; cat app.py; echo

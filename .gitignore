@@ -9,3 +9,7 @@
 .idea/
 .vscode/
 streamdeck/apps/
+
+# Generated from the .tmpl by scripts/render-agent.sh (they hold your org's ids)
+agent/*/CLAUDE.md
+backend/.env

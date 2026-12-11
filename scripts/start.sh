@@ -9,6 +9,7 @@ docker info >/dev/null 2>&1 || { echo "Docker is not running. Start Docker Deskt
 [ -f "$PP_DIR/ref.pem" ] && [ -f "$PP_DIR/ca.pem" ] || { echo "Missing keys in $PP_DIR (ca.pem, ref.pem). They must be the ones registered in Passport; do not generate new ones."; exit 1; }
 [ -f "$PP_DIR/passport-api.js" ] || { echo "Missing $PP_DIR/passport-api.js"; exit 1; }
 
+[ -n "$WORKSPACE_ID" ] || { echo "WORKSPACE_ID is empty in .env. Setting up on a new org? See docs/setup-org.md."; exit 1; }
 KEY="$(env_get POSTMAN_API_KEY_SA)"; [ -n "$KEY" ] || { echo "POSTMAN_API_KEY_SA is empty in .env"; exit 1; }
 renew_sessions
 [ -f "$ADMIN_DIR/passportrc" ] || echo "Note: no admin session in $ADMIN_DIR. Start does not need it; reset and the admin scripts do (scripts/login-both.sh)."

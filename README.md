@@ -21,14 +21,14 @@ Full walkthrough with what to say and what to type: [`docs/demo-script.md`](docs
 
 - Docker (runs the Passport proxy and a dev HashiCorp Vault locally)
 - `passport` CLI, `claude` (Claude Code), `jq`, `node`, `curl`, bash. Optional: `postman` CLI (the "other tools" part), iTerm (Stream Deck)
-- A **Passport org of your own** (the shared demo org can have other proxies registered, and the default proxy decides which key references are encrypted for: with another default, a local proxy fails with `decrypt-failed`). It needs: one **Admin** and one **Member** user (the Member is the agent's identity), a namespace,
+- A **Passport org of your own**, see [`docs/setup-org.md`](docs/setup-org.md) (the shared demo org can have other proxies registered, and the default proxy decides which key references are encrypted for: with another default, a local proxy fails with `decrypt-failed`). It needs: one **Admin** and one **Member** user (the Member is the agent's identity), a namespace,
   a registry credential (Org Settings > Registry) to pull the proxy image
 - A Postman API key (service account) and a workspace with a few collections plus a disposable `Scratch API`
 
 ## Quick start
 
 ```bash
-cp .env.example .env          # fill it in (never commit .env)
+cp .env.example .env          # fill it in (never commit .env); first time on a new org: docs/setup-org.md
 scripts/start.sh              # Vault + proxy, seeds the key, runs preflight
 scripts/reset.sh              # optional: revokes via the admin API (or revoke by hand in Governance, then run start)
 agent/before/run.sh           # chapter 1: agent WITH the key
@@ -116,22 +116,12 @@ Other things that bit us (details in `docs/demo-script.md`):
 - `NO_PROXY` must not exclude `postman.com`, or calls bypass the proxy.
 - Old session folders from earlier attempts (`~/passport-old-*`, `~/passport-backup-*`) hold expired tokens: delete them when done.
 
-## Using your own org (what to change)
+## Using your own org
 
-The repo is set up for one Passport org and one Postman workspace. Someone running it on their own org must
-change these values (they are not read from `.env` yet):
-
-| Value | Where | What it is |
-|---|---|---|
-| `NS_ID` | `scripts/lib.sh` (also overridable with the `NS_ID` env var) | Passport namespace id of your demo |
-| `WORKSPACE_ID` | `scripts/lib.sh`, `backend/app.py`, `agent/before/CLAUDE.md`, `agent/after/CLAUDE.md` | Postman workspace whose collections are listed |
-| namespace id and **read resource group** id | `agent/after/CLAUDE.md` (the access request the agent sends) | Ids from your org: namespace, and the group with `GET /collections` |
-| `ca.pem`, `ref.pem` | `~/passport-local` (`PP_DIR`, outside the repo) | The proxy key pair **registered in your org** as its default proxy. Do not reuse someone else's |
-| Agent and admin users | your org | One Member (the agent) and one Admin, different emails; the agent's API key goes in `.env` |
-| Proxy endpoint | `scripts/start.sh` (`https://localhost:8444`, management `http://localhost:8081`) | Must match the proxy endpoint registered in your org |
-
-Find the ids with the Passport web app or the admin API (`GET /api/v2/...` through `~/passport-local/passport-api.js`).
-A shared org with other proxies registered fails with `decrypt-failed` (see Requirements): use your own.
+Nothing org-specific lives in the code: your ids go in `.env` (`WORKSPACE_ID`, and `NS_ID` and `READ_GROUP_ID`,
+which `scripts/find-ids.sh` fills in), and `agent/*/CLAUDE.md` are generated from the `.tmpl` files with them.
+**Full setup from an empty org** (sign-up, users, registry key, proxy keys and registration, catalog, `.env`):
+[`docs/setup-org.md`](docs/setup-org.md).
 
 ## Stream Deck (optional)
 
@@ -145,12 +135,12 @@ setups may need to adjust that PATH line. The approvals and Governance buttons o
 
 | Path | Purpose |
 |---|---|
-| `scripts/` | `start` (bring everything up), `preflight` (is it ready?), `reset` (no grants, recreates `Scratch API` if missing), `seed-scratch`, `refresh`, `trace` (readable proxy log), `postman-cli` and `curl-request` (same call through the daemon), `keepalive` (renews sessions), `lib.sh` (shared vars) |
+| `scripts/` | `start` (bring everything up), `setup-catalog` and `find-ids` (your org's catalog and ids, see `docs/setup-org.md`), `render-agent` (generates the agent `CLAUDE.md`), `preflight` (is it ready?), `reset` (no grants, recreates `Scratch API` if missing), `seed-scratch`, `refresh`, `trace` (readable proxy log), `postman-cli` and `curl-request` (same call through the daemon), `keepalive` (renews sessions), `lib.sh` (shared vars) |
 | `postman/collections/Passport demo` | Collection for the Postman desktop app: header `x-api-key: {{passportKey}}`, variable holding the vault reference. `scripts/postman-ref.sh` fills in the current reference (do not commit it, it changes per grant). Needs Postman proxy `localhost:10144` and `~/.passport/ca.pem` as CA. Not yet verified in the app |
-| `backend/` | `app.py`: 27-line HTTP backend (the Stream Deck button shows its source first, then runs it); `.env` (generated by `scripts/backend-demo.sh`, gitignored) has only `POSTMAN_KEY_REF={{vault:<uuid>}}`. Python 3.13 rejects the Passport CA in strict mode (no Authority Key Identifier), so the app relaxes `VERIFY_X509_STRICT` |
-| `agent/before`, `agent/after` | Agent folders: `CLAUDE.md` + `run.sh`. Before: key in env. After: no key, uses Passport and requests access through the Passport public API |
+| `backend/` | `app.py`: 28-line HTTP backend (the Stream Deck button shows its source first, then runs it); `.env` (generated by `scripts/backend-demo.sh`, gitignored) has only `POSTMAN_KEY_REF={{vault:<uuid>}}` and the workspace id. Python 3.13 rejects the Passport CA in strict mode (no Authority Key Identifier), so the app relaxes `VERIFY_X509_STRICT` |
+| `agent/before`, `agent/after` | Agent folders: `CLAUDE.md.tmpl` (rendered to `CLAUDE.md` with your ids) + `run.sh`. Before: key in env. After: no key, uses Passport and requests access through the Passport public API |
 | `streamdeck/` | `_open.sh` (new iTerm window), `build-apps.sh` (launcher apps), `install-profile.sh` (iTerm "Demo" profile: font and size) |
-| `docs/` | `demo-script.md` (script and verified facts), `streamdeck.md` (button layout) |
+| `docs/` | `setup-org.md` (from an empty org), `demo-script.md` (script and verified facts), `streamdeck.md` (button layout) |
 | `postman/` | Folder linked to the Postman workspace (Native Git) |
 
 ## Rules
