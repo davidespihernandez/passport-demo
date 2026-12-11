@@ -75,13 +75,20 @@ the default browser). What works:
 - If `passport login` asks about overriding an existing login, first move `~/.passport/passportrc` aside
   (`mv ~/.passport/passportrc ~/passport-old-agent`), then log in again.
 
-**After every login run `scripts/start.sh`.** The preflight fails if the CLI is logged in as the admin. A fresh `passport login` provisions the credentials against the
-org's default proxy (not your local one). `start.sh` re-runs `passport setup --management-url http://localhost:8081
+**`scripts/start.sh` handles the login.** With a valid session it does not touch it. If the session is missing or
+expired it moves `passportrc` aside, runs `passport login --no-setup` (the browser opens, confirm there) and goes on.
+So the routine is always the same: revoke by hand, run Start. This relies on the default browser holding the
+**agent's** Passport session and the admin web app living in another browser. The preflight fails if the CLI ends
+up logged in as the admin.
+
+Why Start runs setup after a login: a fresh `passport login` provisions the credentials against the org's default
+proxy (not your local one). `start.sh` re-runs `passport setup --management-url http://localhost:8081
 --proxy-url https://localhost:8444`, starts the daemon and the keepalive, and runs the preflight.
 If setup says `daemon control endpoint did not authenticate the expected instance`, or credentials stay
 `inactive`, a stale daemon is around: `pkill -f "passport daemon"`, delete `~/.passport/.credentials-inactive`,
 `daemon.sock`, `daemon.pid` and `daemon.state.json`, then run `scripts/start.sh` again. (Do not use
-`passport daemon stop` in the middle of a demo, see above.)
+`passport daemon stop` in the middle of a demo, see above.) A manual `passport login` that asks about overriding
+means a valid session exists: cancel it.
 
 **Resetting between takes.** The simplest reset is manual: revoke the agent's grants in the web app
 (Governance, as admin, in the other browser), then run `scripts/start.sh` (it runs `passport refresh` and the

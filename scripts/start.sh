@@ -12,7 +12,15 @@ docker info >/dev/null 2>&1 || { echo "Docker is not running. Start Docker Deskt
 KEY="$(env_get POSTMAN_API_KEY_SA)"; [ -n "$KEY" ] || { echo "POSTMAN_API_KEY_SA is empty in .env"; exit 1; }
 renew_sessions
 [ -f "$ADMIN_DIR/passportrc" ] || echo "Note: no admin session in $ADMIN_DIR. Start does not need it; reset and the admin scripts do (scripts/login-both.sh)."
-ORG="$(passport auth status 2>&1 | awk '$1=="org"{print $2}')"; [ -n "$ORG" ] || { echo "Not logged in. Run: passport login"; exit 1; }
+ORG="$(passport auth status 2>&1 | awk '$1=="org"{print $2}')"
+if [ -z "$ORG" ]; then
+  # No session or expired: log in as the agent. The default browser (Chrome) must hold the AGENT's Passport
+  # session and the admin web app must be in another browser. The CLI opens the browser; just confirm there.
+  echo "No valid Passport session: logging in as the agent (the browser opens)..."
+  [ -f "$HOME/.passport/passportrc" ] && mv -f "$HOME/.passport/passportrc" "$HOME/.passport/passportrc.expired"
+  passport login --no-setup || { echo "Login failed. Run it again, or check the browser."; exit 1; }
+  ORG="$(passport auth status 2>&1 | awk '$1=="org"{print $2}')"; [ -n "$ORG" ] || { echo "Still not logged in."; exit 1; }
+fi
 
 docker network inspect $NET >/dev/null 2>&1 || docker network create $NET >/dev/null
 
