@@ -116,6 +116,23 @@ Other things that bit us (details in `docs/demo-script.md`):
 - `NO_PROXY` must not exclude `postman.com`, or calls bypass the proxy.
 - Old session folders from earlier attempts (`~/passport-old-*`, `~/passport-backup-*`) hold expired tokens: delete them when done.
 
+## Using your own org (what to change)
+
+The repo is set up for one Passport org and one Postman workspace. Someone running it on their own org must
+change these values (they are not read from `.env` yet):
+
+| Value | Where | What it is |
+|---|---|---|
+| `NS_ID` | `scripts/lib.sh` (also overridable with the `NS_ID` env var) | Passport namespace id of your demo |
+| `WORKSPACE_ID` | `scripts/lib.sh`, `backend/app.py`, `agent/before/CLAUDE.md`, `agent/after/CLAUDE.md` | Postman workspace whose collections are listed |
+| namespace id and **read resource group** id | `agent/after/CLAUDE.md` (the access request the agent sends) | Ids from your org: namespace, and the group with `GET /collections` |
+| `ca.pem`, `ref.pem` | `~/passport-local` (`PP_DIR`, outside the repo) | The proxy key pair **registered in your org** as its default proxy. Do not reuse someone else's |
+| Agent and admin users | your org | One Member (the agent) and one Admin, different emails; the agent's API key goes in `.env` |
+| Proxy endpoint | `scripts/start.sh` (`https://localhost:8444`, management `http://localhost:8081`) | Must match the proxy endpoint registered in your org |
+
+Find the ids with the Passport web app or the admin API (`GET /api/v2/...` through `~/passport-local/passport-api.js`).
+A shared org with other proxies registered fails with `decrypt-failed` (see Requirements): use your own.
+
 ## Stream Deck (optional)
 
 Run the whole demo with buttons, no typing: build the launchers with `streamdeck/build-apps.sh`
