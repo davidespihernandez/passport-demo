@@ -30,7 +30,7 @@ curl -s -X POST https://api.usepassport.ai/public/v1/access-requests \
   -d '{"namespaceId":"5aa7f214-d003-4744-a6f2-798c82d030d7","entities":[{"type":"resource_group","id":"3466eaf9-10cf-49e6-b5c4-2d4b8e90a62b"}],"durationDays":7,"message":"<why you need it>"}'
 ```
 
-- `184cf344-...` is the read group (`Postman API - read`). Ask for read only, for the shortest time that covers the task.
+- `3466eaf9-...` is the read group (`Postman API - read`). Ask for read only, for the shortest time that covers the task.
 - `durationDays` must be 7, 30 or 90. Use 7.
 - The request stays pending until a person approves it. Tell the user and wait. Do not try to approve it.
 

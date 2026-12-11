@@ -122,7 +122,7 @@ Run the whole demo with buttons, no typing: build the launchers with `streamdeck
 (creates `streamdeck/apps/*.app`, not committed, they hold local paths), run `streamdeck/install-profile.sh`
 (iTerm "Demo" profile: big font and window) and follow the button table in [`docs/streamdeck.md`](docs/streamdeck.md).
 Requires iTerm. Launcher windows get `node` from nvm and `claude` from `~/.local/bin` (see `streamdeck/_open.sh`); other
-setups may need to adjust that PATH line. The first launch may ask for macOS automation permission for iTerm.
+setups may need to adjust that PATH line. The approvals and Governance buttons open **Safari** (the admin browser; see "Logins and sessions"), built by the same script. The first launch may ask for macOS automation permission for iTerm.
 
 ## Layout
 
